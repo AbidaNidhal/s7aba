@@ -1,0 +1,217 @@
+# S7ABA recommendation rules.
+#
+# Every threshold the engine uses lives in this file. Change a number here,
+# run `pytest`, and the whole pipeline follows. Units: temperatures in °C,
+# wind in km/h, rain in mm, probability in %, UV in WHO UV-index units.
+# Sources for each block are in docs/ENGINE.md.
+
+rules_version = "1.0.0"
+
+[periods]
+# Local clock hours (inclusive start, exclusive end).
+morning   = [6, 12]
+afternoon = [12, 18]
+evening   = [18, 23]
+
+[thermal]
+# Steadman / Australian BoM apparent temperature (shade):
+#   AT = Ta + 0.33 e - 0.70 v - 4.00
+# with sun (Steadman 1994 radiation form):
+#   AT = Ta + 0.348 e - 0.70 v + 0.70 Q / (v + 10) - 4.25
+# Q (W/m2 absorbed per m2 of body surface) is estimated from global horizontal
+# irradiance: Q = absorbed_fraction * GHI.
+absorbed_fraction = 0.175
+# Share of daytime spent in direct sun assumed for an ordinary day.
+sun_exposure_weight = 0.5
+# Below this air temperature the humidity term is held at its value for
+# 50 % RH: Steadman's vapour-pressure term otherwise makes cool, damp air
+# feel warmer, which contradicts the clothing need in cool rainy weather.
+humidity_neutral_below = 20.0
+# Cap on the sun bonus so a clear sky never pushes more than this.
+max_sun_bonus = 8.0
+# Wet clothing and skin lose heat by evaporation and conduction.
+wet_penalty = 2.0
+wet_min_rain_mm = 0.5
+wet_min_probability = 50
+wet_max_temperature = 22.0
+# A period counts as colder than the base outfit when its level is at least
+# this many levels warmer-clothing than the base.
+carry_layer_level_gap = 1
+
+# Clothing levels, warmest-weather first. `min_feels` is the lower bound of
+# effective temperature for that level, on the Steadman AT scale (AT runs
+# about 2 °C below air temperature in mild, light-wind conditions). Thresholds are tuned for people
+# acclimatised to a Mediterranean / semi-arid climate (see docs/ENGINE.md).
+# clo values are indicative ensembles from ISO 9920 / ASHRAE 55 tables.
+[[thermal.levels]]
+id = "very_light"
+min_feels = 28.0
+clo = 0.3
+top = "tshirt_light"
+bottom = "shorts"
+outer = "none"
+
+[[thermal.levels]]
+id = "light"
+min_feels = 24.0
+clo = 0.4
+top = "tshirt"
+bottom = "light_trousers"
+outer = "none"
+
+[[thermal.levels]]
+id = "everyday"
+min_feels = 20.0
+clo = 0.55
+top = "tshirt"
+bottom = "trousers"
+outer = "none"
+
+[[thermal.levels]]
+id = "long_sleeves"
+min_feels = 17.0
+clo = 0.7
+top = "long_sleeve"
+bottom = "trousers"
+outer = "none"
+
+[[thermal.levels]]
+id = "light_jacket"
+min_feels = 14.0
+clo = 0.9
+top = "long_sleeve"
+bottom = "trousers"
+outer = "light_jacket"
+
+[[thermal.levels]]
+id = "sweater"
+min_feels = 10.0
+clo = 1.1
+top = "sweater"
+bottom = "trousers"
+outer = "light_jacket"
+
+[[thermal.levels]]
+id = "warm_jacket"
+min_feels = 5.0
+clo = 1.4
+top = "sweater"
+bottom = "warm_trousers"
+outer = "warm_jacket"
+
+[[thermal.levels]]
+id = "heavy_winter"
+min_feels = -99.0
+clo = 1.8
+top = "sweater"
+bottom = "warm_trousers"
+outer = "coat"
+
+[rain]
+# Rain-rate classes from the AMS Glossary of Meteorology:
+# light < 2.5 mm/h, moderate 2.5-7.6 mm/h, heavy > 7.6 mm/h.
+moderate_rate_mm_h = 2.5
+heavy_rate_mm_h = 7.6
+# An hour is "wet" if both are met.
+wet_hour_probability = 40
+wet_hour_amount_mm = 0.2
+# Decision thresholds on the daytime window (morning..evening).
+# none      : max probability < possible_probability OR total < possible_total_mm
+# foldable  : possible but not likely
+# umbrella  : max probability >= likely_probability AND total >= likely_total_mm,
+#             or a moderate-rate hour with probability >= wet_hour_probability
+# raincoat  : umbrella conditions plus (gusts >= wind.umbrella_gust_kmh,
+#             heavy-rate hour, or wet_hours >= long_rain_hours)
+possible_probability = 25
+possible_total_mm = 0.3
+likely_probability = 60
+likely_total_mm = 2.0
+long_rain_hours = 4
+
+[uv]
+# WHO Global Solar UV Index categories.
+moderate = 3
+high = 6
+very_high = 8
+extreme = 11
+# Hours used for the daily UV peak.
+window = [9, 17]
+# Sunglasses also on bright, low-cloud days below UV 3.
+sunglasses_max_cloud = 40
+
+[wind]
+# Beaufort scale at 10 m: 5 (fresh breeze) starts at 29 km/h,
+# 6 (strong breeze) at 39 km/h, 8 (gale) at 62 km/h.
+breezy_kmh = 20
+windbreaker_kmh = 29
+windbreaker_gust_kmh = 45
+windbreaker_max_feels = 24.0
+# Umbrellas become hard to hold above this gust speed.
+umbrella_gust_kmh = 45
+# Loose skirts, dresses and wide hats become impractical.
+flowy_gust_kmh = 40
+uncomfortable_gust_kmh = 60
+dangerous_gust_kmh = 75
+
+[heat]
+# Drink water: effective temperature at or above this.
+water_feels = 27.0
+# Avoid strenuous midday activity in the sun.
+heat_caution_feels = 34.0
+
+[cold]
+scarf_feels = 10.0
+gloves_feels = 5.0
+
+[footwear]
+sandals_min_level = "light"       # level id at or warmer than this
+boots_max_level = "warm_jacket"   # level id at or colder than this
+
+[merge]
+# Agreement tolerances between providers before confidence is lowered.
+temperature_c = 3.0
+humidity_pct = 20.0
+wind_kmh = 12.0
+precipitation_mm = 2.0
+
+[activities]
+# "Is today a good day to ..." verdicts: favorable, uncertain, unfavorable,
+# postpone (car wash only), unknown (an input is missing).
+# Temperatures are effective temperatures (same scale as the clothing levels),
+# except ventilation which uses air temperature. Windows are local hours
+# [start, end). See docs/ENGINE.md section 8.
+comfort_min_feels = 14.0      # walk, picnic: pleasant from here ...
+comfort_max_feels = 28.0      # ... up to here
+walk_min_feels = 5.0          # below: unfavorable
+eat_out_min_feels = 16.0      # eating outside: cooler is unfavorable
+beach_min_feels = 26.0        # warm enough to swim / sit on the beach
+beach_max_gust_kmh = 40.0     # sand and waves above this
+bike_max_gust_kmh = 40.0
+laundry_max_humidity = 70.0   # mean RH 08-17: dries well at or below
+laundry_humid_limit = 85.0    # above: unfavorable (very slow drying)
+ventilate_min_temp = 15.0     # air temperature, °C
+ventilate_max_temp = 28.0
+dust_gust_kmh = 45.0          # car wash: gusts this strong carry dust
+laundry_window = [8, 17]
+beach_window = [10, 17]
+picnic_window = [11, 17]
+lunch_window = [12, 15]
+dinner_window = [18, 22]
+
+[fabrics]
+# Fabric advice for the day's outfit. Weather-driven only (same for every
+# presentation and style). Effective temperatures as for clothing levels.
+hot_feels = 27.0          # linen / light cotton from here (max of the day)
+humid_rh = 60.0           # mean RH 09-18 at or above: "hot and humid"
+warm_feels = 20.0         # cotton is enough from here (min of the day)
+cool_feels = 14.0         # wool / knit mid-layer below this (min of the day)
+cold_feels = 5.0          # insulated (down or synthetic fill) outer below this
+damp_rh = 80.0            # cool and damp: wool keeps warm when damp, cotton does not
+uv_tight_weave = 8.0      # UV at or above: tightly woven / UPF fabric
+max_items = 4
+
+[compare]
+# Day-to-day comparison ("tomorrow vs today"). See docs/ENGINE.md section 12.
+similar_c = 1.5        # temperature difference below this: "similar"
+much_c = 5.0           # at or above this: "much warmer / colder"
+gust_kmh = 15.0        # gust difference that counts as windier / calmer

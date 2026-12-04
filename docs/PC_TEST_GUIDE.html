@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S7ABA PC test guide</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2b4f;--soft:#5a6788;--line:#dde3ee;--acc:#2f6fe0;--ok:#2e9e5b;--warn:#7a4b00;--warnbg:#fff1d6;--code:#0f172a;--codeink:#e2e8f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#182033;--ink:#e6ebf5;--soft:#9aa7c2;--line:#2a3550;--acc:#6ea0ff;--ok:#5cc98a;--warn:#ffcf80;--warnbg:#3a2c10;--code:#0a0e17;--codeink:#e2e8f0}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#182033;--ink:#e6ebf5;--soft:#9aa7c2;--line:#2a3550;--acc:#6ea0ff;--ok:#5cc98a;--warn:#ffcf80;--warnbg:#3a2c10;--code:#0a0e17;--codeink:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
+.sub{color:var(--soft);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;margin-right:8px}
+pre{background:var(--code);color:var(--codeink);padding:12px;border-radius:10px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:8px 0}
+code{font:13px ui-monospace,Consolas,monospace}
+p code,li code,td code{background:var(--line);padding:1px 5px;border-radius:5px}
+.check{border-left:4px solid var(--ok);padding:6px 12px;margin:10px 0;background:color-mix(in srgb,var(--ok) 10%,transparent);border-radius:0 8px 8px 0}
+.warn{border-left:4px solid var(--warn);padding:6px 12px;margin:10px 0;background:var(--warnbg);border-radius:0 8px 8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabs{font-size:12px;color:var(--soft);font-weight:700;text-transform:uppercase;margin-top:10px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.flow div{border:1.5px solid var(--acc);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.flow span{color:var(--soft);font-weight:700}
+ol li,ul li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>S7ABA: test on your PC</h1>
+<p class="sub">From the zip file to the app on an Android emulator or phone, with live data from GitHub Actions. Time: about 1 hour the first time.</p>
+
+<section>
+<h2>Overview</h2>
+<div class="flow">
+<div>1–3 Tools + unpack</div><span>→</span><div>4 Local tests</div><span>→</span><div>5 Local collector (optional)</div><span>→</span><div>6–7 GitHub repo + push</div><span>→</span><div>8–9 Run workflow, check JSON</div><span>→</span><div>10–11 Device + run app</div><span>→</span><div>12 Checks in the app</div>
+</div>
+<p>Each step has a <b>Check</b>. Do not go to the next step if the check fails. Use the table in <a href="#fix">Troubleshooting</a>, or send me the error text.</p>
+<p>Commands are given for <b>Windows PowerShell</b>. On Linux or macOS, the commands are the same, except where a "bash" version is shown.</p>
+</section>
+
+<section>
+<h2><span class="n">1</span>Install the tools</h2>
+<table>
+<tr><th>Tool</th><th>Version</th><th>Get it</th></tr>
+<tr><td>Flutter</td><td><b>3.50.1 or newer</b> (Dart 3.14)</td><td>docs.flutter.dev → Get started → Install. Add <code>flutter\bin</code> to PATH.</td></tr>
+<tr><td>Android Studio</td><td>current</td><td>Installs the Android SDK and the emulator</td></tr>
+<tr><td>Python</td><td>3.12 (3.11 minimum)</td><td>python.org. On Windows, select "Add python.exe to PATH".</td></tr>
+<tr><td>Git</td><td>any</td><td>git-scm.com</td></tr>
+</table>
+<p>In Android Studio: <b>More Actions → SDK Manager → SDK Tools</b>. Select <b>Android SDK Command-line Tools</b> and <b>Android SDK Platform-Tools</b>. Apply.</p>
+<pre>flutter --version
+flutter doctor --android-licenses     # answer y to each
+flutter doctor</pre>
+<div class="check"><b>Check:</b> <code>flutter --version</code> shows 3.50 or newer. <code>flutter doctor</code> shows ✓ for Flutter and Android toolchain. Items for Chrome, Visual Studio or Xcode are not necessary.</div>
+<div class="warn">If your Flutter is older than 3.50, run <code>flutter upgrade</code>. The project needs Dart 3.14.</div>
+</section>
+
+<section>
+<h2><span class="n">2</span>Unpack the project</h2>
+<p>Download <code>s7aba-project.zip</code> from this thread. Extract it to a short path with no spaces, for example <code>C:\dev\</code>. You get <code>C:\dev\s7aba</code>.</p>
+<pre>cd C:\dev\s7aba
+dir      # bash: ls</pre>
+<div class="check"><b>Check:</b> you see <code>app</code>, <code>collector</code>, <code>docs</code>, <code>schema</code>, <code>tools</code>, <code>data</code>, <code>.github</code>, <code>README.md</code>. (<code>.github</code> is hidden in Explorer; <code>dir -Force</code> shows it.)</div>
+</section>
+
+<section>
+<h2><span class="n">3</span>Get the app dependencies</h2>
+<pre>cd C:\dev\s7aba\app
+flutter pub get</pre>
+<div class="check"><b>Check:</b> the last line is "Got dependencies!" or "Changed N dependencies!".</div>
+</section>
+
+<section>
+<h2><span class="n">4</span>Run the tests on your PC</h2>
+<h3>Collector (Python)</h3>
+<pre>cd C:\dev\s7aba\collector
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # bash: source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q</pre>
+<div class="check"><b>Check:</b> <code>46 passed</code>.</div>
+<div class="warn">If PowerShell says "running scripts is disabled", run this once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>.</div>
+<h3>App (Flutter)</h3>
+<pre>cd C:\dev\s7aba\app
+flutter analyze
+flutter test</pre>
+<div class="check"><b>Check:</b> "No issues found!" and "All tests passed!" (17 tests).</div>
+</section>
+
+<section>
+<h2><span class="n">5</span>Optional: run the collector once on your PC</h2>
+<p>This is the first test against the live INM website. Your PC is in Tunisia, so it is the best place for this test. Do it <b>one time only</b> (INM load limit).</p>
+<pre>cd C:\dev\s7aba\collector
+.venv\Scripts\Activate.ps1
+$env:S7ABA_USER_AGENT = "S7ABA/1.0 (+https://github.com/YOUR_USER/s7aba)"
+#   bash: export S7ABA_USER_AGENT="S7ABA/1.0 (+https://github.com/YOUR_USER/s7aba)"
+python -m s7aba.collect --out ..\publish\v1</pre>
+<p>It takes 1 to 5 minutes. The INM server is slow.</p>
+<div class="check"><b>Check:</b>
+<ul>
+<li>The last log line is <code>INFO refreshed 28/28 locations (INM places: 108)</code>.</li>
+<li>No lines start with <code>WARNING inm:</code>.</li>
+<li>Open <code>publish\v1\locations\tunis.json</code>. <code>official_place.code</code> is <code>PG_0101</code>. The <code>temp</code> values in <code>days[0].official</code> are the same as on meteo.tn for Tunis.</li>
+</ul></div>
+<p>If <code>INM places</code> is 0, copy the <code>inm:</code> warning lines and send them to me. The app still works with MET Norway only.</p>
+<p>Do not commit the <code>publish</code> folder. It is in <code>.gitignore</code>.</p>
+</section>
+
+<section>
+<h2><span class="n">6</span>Create the GitHub repository</h2>
+<ol>
+<li>github.com → <b>New repository</b>.</li>
+<li>Name: <code>s7aba</code>. Visibility: <b>Public</b>. The app reads the data from raw.githubusercontent.com, and that host serves public repositories only.</li>
+<li><b>Do not</b> add a README, .gitignore or licence. The repository must be empty.</li>
+<li>Create. Copy the URL: <code>https://github.com/YOUR_USER/s7aba.git</code>.</li>
+</ol>
+<div class="warn">The project contains no password, token or key. Before you push, make sure that you did not add one, for example <code>app/android/key.properties</code> or a <code>.jks</code> file. Both are in <code>.gitignore</code>.</div>
+</section>
+
+<section>
+<h2><span class="n">7</span>Push the code</h2>
+<pre>cd C:\dev\s7aba
+git init -b main
+git add -A
+git status            # read the list: no publish/, no .venv/, no build/
+git commit -m "S7ABA: collector, engine, app, docs"
+git remote add origin https://github.com/YOUR_USER/s7aba.git
+git push -u origin main</pre>
+<div class="check"><b>Check:</b> on github.com, the repository shows the files, and the <b>Actions</b> tab shows a workflow "Collect weather".</div>
+</section>
+
+<section>
+<h2><span class="n">8</span>Allow the workflow to publish, then run it</h2>
+<ol>
+<li>Repository → <b>Settings → Actions → General</b>.</li>
+<li>Actions permissions: <b>Allow all actions and reusable workflows</b>.</li>
+<li>Workflow permissions: <b>Read and write permissions</b>. Save.</li>
+<li><b>Actions</b> tab → <b>Collect weather</b> → <b>Run workflow</b> → branch <code>main</code> → <b>Run workflow</b>.</li>
+<li>Open the run. Steps: Install → Test engine → Restore → Collect → Publish. It takes 2 to 6 minutes.</li>
+</ol>
+<div class="check"><b>Check:</b> the run is green. The branch list (Code → branch menu) now has a branch <code>data</code> with a folder <code>v1</code>.</div>
+<p>After this, the workflow runs alone every 3 hours, at minute 17 (UTC). GitHub can start it some minutes late.</p>
+<div class="warn">GitHub's servers are in the USA or Europe. If meteo.tn refuses foreign servers, the "Collect" log shows <code>inm:</code> warnings, and the data has MET Norway only. Step 5 on your PC tells you if INM itself works. Send me the log in that case.</div>
+</section>
+
+<section>
+<h2><span class="n">9</span>Check the published data</h2>
+<p>Open these URLs in a browser (replace YOUR_USER):</p>
+<pre>https://raw.githubusercontent.com/YOUR_USER/s7aba/data/v1/index.json
+https://raw.githubusercontent.com/YOUR_USER/s7aba/data/v1/locations/tunis.json</pre>
+<div class="check"><b>Check in index.json:</b>
+<ul>
+<li><code>generated_at</code> is the time of your run.</li>
+<li><code>providers.inm.ok</code> is <code>true</code> and <code>providers.inm.places</code> is 108.</li>
+<li><code>providers.met_norway.ok</code> is <code>true</code>.</li>
+<li><code>locations</code> has 28 items.</li>
+</ul>
+<b>Check in tunis.json:</b> <code>official_place</code> is present, and <code>days</code> has 7 items.</div>
+<p>This is your data URL. You need it in step 11:</p>
+<pre>https://raw.githubusercontent.com/YOUR_USER/s7aba/data/v1</pre>
+</section>
+
+<section>
+<h2><span class="n">10</span>Prepare a device</h2>
+<h3>Option A: emulator</h3>
+<ol>
+<li>Android Studio → <b>More Actions → Virtual Device Manager → Create device</b>.</li>
+<li>Phone: Pixel 8. System image: a recent API level (34 or newer), x86_64. Download, then Finish.</li>
+<li>Start it with the ▶ button.</li>
+</ol>
+<h3>Option B: your Android phone</h3>
+<ol>
+<li>Settings → About phone → tap <b>Build number</b> 7 times.</li>
+<li>Settings → Developer options → <b>USB debugging</b> on.</li>
+<li>Connect the USB cable. On the phone, accept "Allow USB debugging".</li>
+</ol>
+<pre>flutter devices</pre>
+<div class="check"><b>Check:</b> the emulator (<code>emulator-5554</code>) or your phone is in the list.</div>
+</section>
+
+<section>
+<h2><span class="n">11</span>Run the app with live data</h2>
+<pre>cd C:\dev\s7aba\app
+flutter run --dart-define=S7ABA_DATA_URL=https://raw.githubusercontent.com/YOUR_USER/s7aba/data/v1</pre>
+<p>The first build takes 3 to 10 minutes (Gradle downloads). The next builds are faster. If you see more than one device, add <code>-d emulator-5554</code> or the id of your phone.</p>
+<p>While it runs: press <code>r</code> to reload, <code>R</code> to restart, <code>q</code> to quit.</p>
+<div class="check"><b>Check:</b> the app opens on Tunis. There is <b>no</b> red "SAMPLE DATA" banner. You see the outfit, "Don't forget!", the hourly strip, and at the bottom "Source : INM" with the INM update time.</div>
+<h3>Install an APK (the app stays on the phone without the cable)</h3>
+<pre>flutter build apk --release --split-per-abi --dart-define=S7ABA_DATA_URL=https://raw.githubusercontent.com/YOUR_USER/s7aba/data/v1
+flutter install</pre>
+<p>The file is <code>build\app\outputs\flutter-apk\app-arm64-v8a-release.apk</code>. You can also send it to another phone. This APK is signed with the debug key: it is good for tests, but the Play Store refuses it. See <code>docs/ANDROID_BUILD.md</code> for the release key.</p>
+<h3>Look at the app without live data (optional)</h3>
+<pre>flutter run --dart-define=S7ABA_SAMPLE=true</pre>
+<p>This shows synthetic data with a red banner. Use it only to look at the screens.</p>
+</section>
+
+<section>
+<h2><span class="n">12</span>Checks in the app</h2>
+<table>
+<tr><th>Do this</th><th>Expected result</th></tr>
+<tr><td>Compare the home screen with meteo.tn for Tunis</td><td>The INM label (for example "Passagèrement nuageux") and the min/max temperatures are the same as INM's</td></tr>
+<tr><td>Tap the place chip, search "sfax", then "صفاقس"</td><td>Both searches find Sfax. The screen changes to Sfax.</td></tr>
+<tr><td>Place chip → "Use my location" → Allow</td><td>Nearest town and "… km from you". In the emulator, set a position first: ⋮ → Location (for example Tunis 36.8, 10.18).</td></tr>
+<tr><td>"Use my location" → Deny</td><td>Message "Location unavailable". Manual choice still works.</td></tr>
+<tr><td>Settings → Language العربية</td><td>All text is in Arabic, and the layout is right-to-left</td></tr>
+<tr><td>Settings → Womenswear + Elegant, then Menswear + Sporty</td><td>The garments change. The warmth level and the "take for later" layer do not change.</td></tr>
+<tr><td>Settings → °F</td><td>All temperatures change to °F</td></tr>
+<tr><td>Calendar button</td><td>7 days. Days 1–4 have the "Source : INM" tag. Days 5–7 have none.</td></tr>
+<tr><td>Tap "Source : INM" and "INM bulletins & warnings"</td><td>The browser opens meteo.tn</td></tr>
+<tr><td>Open the app once, turn on airplane mode, close and reopen the app</td><td>The last forecast shows with "Offline: showing the last saved forecast."</td></tr>
+<tr><td>Pull down on the home screen</td><td>It refreshes. "Updated … ago" changes after the next workflow run.</td></tr>
+<tr><td>After 20:00</td><td>The card says "Tomorrow's outfit"</td></tr>
+</table>
+</section>
+
+<section id="fix">
+<h2>Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Cause and fix</th></tr>
+<tr><td><code>flutter pub get</code>: "requires SDK version ^3.14.0"</td><td>Flutter is too old. Run <code>flutter upgrade</code>.</td></tr>
+<tr><td><code>flutter doctor</code>: Android licenses not accepted</td><td><code>flutter doctor --android-licenses</code>, answer y.</td></tr>
+<tr><td>Gradle: "SDK location not found"</td><td>Run <code>flutter config --android-sdk "C:\Users\YOU\AppData\Local\Android\Sdk"</code>, then <code>flutter run</code> again.</td></tr>
+<tr><td>Gradle: "Unsupported class file major version" or JDK error</td><td>Use Android Studio's JDK: <code>flutter config --jdk-dir "C:\Program Files\Android\Android Studio\jbr"</code>.</td></tr>
+<tr><td>Build fails in <code>build.gradle.kts</code> near <code>signingConfigs</code></td><td>Send me the error. Quick workaround: in <code>app/android/app/build.gradle.kts</code>, replace the <code>signingConfig = …</code> line in <code>release</code> with <code>signingConfig = signingConfigs.getByName("debug")</code>. (This part was not built here, because the Android SDK is blocked in my environment.)</td></tr>
+<tr><td><code>git push</code> asks for a password</td><td>GitHub needs a token, not your password. Use GitHub Desktop, or <code>gh auth login</code>, or the Git Credential Manager window that opens.</td></tr>
+<tr><td>Workflow: "Test engine" red</td><td>Send me the log. Nothing was published.</td></tr>
+<tr><td>Workflow: "Collect" red (exit code 1)</td><td>Both sources failed for all points. Read the <code>inm:</code> and <code>met.no</code> lines in the log and send them to me.</td></tr>
+<tr><td>Workflow: "Publish" red, 403</td><td>Workflow permissions are read-only. Step 8, item 3.</td></tr>
+<tr><td>raw.githubusercontent.com URL gives 404</td><td>The repository is private, the run did not finish, or the URL has a typo (the branch is <code>data</code>, the folder <code>v1</code>).</td></tr>
+<tr><td>App: "The forecast address is not set in this build"</td><td>You forgot <code>--dart-define=S7ABA_DATA_URL=…</code>. Stop with <code>q</code> and run again with it. Hot reload does not change a dart-define.</td></tr>
+<tr><td>App: "No forecast available yet" + Try again</td><td>The phone cannot read the URL. Open the URL in the phone's browser. Check the internet in the emulator.</td></tr>
+<tr><td>App: orange "a few hours old" warning</td><td>The workflow did not run for more than 6 hours. Look at the Actions tab.</td></tr>
+<tr><td>App shows "No official INM point near here"</td><td>INM failed in the last run, or no INM place is within 15 km of that point. Look at <code>providers.inm</code> in index.json.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Send me back</h2>
+<ul>
+<li>The result of step 5: the last log line, and any <code>inm:</code> warnings.</li>
+<li>The log of the first workflow run if a step is red.</li>
+<li>The <code>providers</code> part of index.json.</li>
+<li>Screenshots of the home screen in French and Arabic from the phone or emulator.</li>
+</ul>
+<p>With these, I can confirm the live INM parsing, and then fix the problems that you find.</p>
+</section>
+</main>
+</body>
+</html>

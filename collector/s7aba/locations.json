@@ -1,0 +1,313 @@
+{
+ "note": "Forecast points: the 24 governorate seats plus 4 major coastal towns. Coordinates are town centres (WGS84, 4 decimals). Add a point by appending an entry; ids must be unique lowercase.",
+ "locations": [
+  {
+   "id": "tunis",
+   "names": {
+    "en": "Tunis",
+    "fr": "Tunis",
+    "ar": "تونس"
+   },
+   "governorate": "Tunis",
+   "lat": 36.8065,
+   "lon": 10.1815
+  },
+  {
+   "id": "ariana",
+   "names": {
+    "en": "Ariana",
+    "fr": "Ariana",
+    "ar": "أريانة"
+   },
+   "governorate": "Ariana",
+   "lat": 36.8625,
+   "lon": 10.1956
+  },
+  {
+   "id": "ben_arous",
+   "names": {
+    "en": "Ben Arous",
+    "fr": "Ben Arous",
+    "ar": "بن عروس"
+   },
+   "governorate": "Ben Arous",
+   "lat": 36.7531,
+   "lon": 10.2189
+  },
+  {
+   "id": "manouba",
+   "names": {
+    "en": "Manouba",
+    "fr": "La Manouba",
+    "ar": "منوبة"
+   },
+   "governorate": "Manouba",
+   "lat": 36.8101,
+   "lon": 10.0956
+  },
+  {
+   "id": "nabeul",
+   "names": {
+    "en": "Nabeul",
+    "fr": "Nabeul",
+    "ar": "نابل"
+   },
+   "governorate": "Nabeul",
+   "lat": 36.4561,
+   "lon": 10.7376
+  },
+  {
+   "id": "hammamet",
+   "names": {
+    "en": "Hammamet",
+    "fr": "Hammamet",
+    "ar": "الحمامات"
+   },
+   "governorate": "Nabeul",
+   "lat": 36.4,
+   "lon": 10.6167
+  },
+  {
+   "id": "zaghouan",
+   "names": {
+    "en": "Zaghouan",
+    "fr": "Zaghouan",
+    "ar": "زغوان"
+   },
+   "governorate": "Zaghouan",
+   "lat": 36.4029,
+   "lon": 10.1429
+  },
+  {
+   "id": "bizerte",
+   "names": {
+    "en": "Bizerte",
+    "fr": "Bizerte",
+    "ar": "بنزرت"
+   },
+   "governorate": "Bizerte",
+   "lat": 37.2744,
+   "lon": 9.8739
+  },
+  {
+   "id": "beja",
+   "names": {
+    "en": "Beja",
+    "fr": "Béja",
+    "ar": "باجة"
+   },
+   "governorate": "Béja",
+   "lat": 36.7256,
+   "lon": 9.1817
+  },
+  {
+   "id": "jendouba",
+   "names": {
+    "en": "Jendouba",
+    "fr": "Jendouba",
+    "ar": "جندوبة"
+   },
+   "governorate": "Jendouba",
+   "lat": 36.5011,
+   "lon": 8.7802
+  },
+  {
+   "id": "tabarka",
+   "names": {
+    "en": "Tabarka",
+    "fr": "Tabarka",
+    "ar": "طبرقة"
+   },
+   "governorate": "Jendouba",
+   "lat": 36.9544,
+   "lon": 8.7581
+  },
+  {
+   "id": "kef",
+   "names": {
+    "en": "El Kef",
+    "fr": "Le Kef",
+    "ar": "الكاف"
+   },
+   "governorate": "Le Kef",
+   "lat": 36.1742,
+   "lon": 8.7049
+  },
+  {
+   "id": "siliana",
+   "names": {
+    "en": "Siliana",
+    "fr": "Siliana",
+    "ar": "سليانة"
+   },
+   "governorate": "Siliana",
+   "lat": 36.0849,
+   "lon": 9.3708
+  },
+  {
+   "id": "sousse",
+   "names": {
+    "en": "Sousse",
+    "fr": "Sousse",
+    "ar": "سوسة"
+   },
+   "governorate": "Sousse",
+   "lat": 35.8256,
+   "lon": 10.6084
+  },
+  {
+   "id": "monastir",
+   "names": {
+    "en": "Monastir",
+    "fr": "Monastir",
+    "ar": "المنستير"
+   },
+   "governorate": "Monastir",
+   "lat": 35.7643,
+   "lon": 10.8113
+  },
+  {
+   "id": "mahdia",
+   "names": {
+    "en": "Mahdia",
+    "fr": "Mahdia",
+    "ar": "المهدية"
+   },
+   "governorate": "Mahdia",
+   "lat": 35.5047,
+   "lon": 11.0622
+  },
+  {
+   "id": "sfax",
+   "names": {
+    "en": "Sfax",
+    "fr": "Sfax",
+    "ar": "صفاقس"
+   },
+   "governorate": "Sfax",
+   "lat": 34.7406,
+   "lon": 10.7603
+  },
+  {
+   "id": "kairouan",
+   "names": {
+    "en": "Kairouan",
+    "fr": "Kairouan",
+    "ar": "القيروان"
+   },
+   "governorate": "Kairouan",
+   "lat": 35.6781,
+   "lon": 10.0963
+  },
+  {
+   "id": "kasserine",
+   "names": {
+    "en": "Kasserine",
+    "fr": "Kasserine",
+    "ar": "القصرين"
+   },
+   "governorate": "Kasserine",
+   "lat": 35.1676,
+   "lon": 8.8365
+  },
+  {
+   "id": "sidi_bouzid",
+   "names": {
+    "en": "Sidi Bouzid",
+    "fr": "Sidi Bouzid",
+    "ar": "سيدي بوزيد"
+   },
+   "governorate": "Sidi Bouzid",
+   "lat": 35.0382,
+   "lon": 9.4849
+  },
+  {
+   "id": "gabes",
+   "names": {
+    "en": "Gabes",
+    "fr": "Gabès",
+    "ar": "قابس"
+   },
+   "governorate": "Gabès",
+   "lat": 33.8815,
+   "lon": 10.0982
+  },
+  {
+   "id": "medenine",
+   "names": {
+    "en": "Medenine",
+    "fr": "Médenine",
+    "ar": "مدنين"
+   },
+   "governorate": "Médenine",
+   "lat": 33.3549,
+   "lon": 10.5055
+  },
+  {
+   "id": "djerba",
+   "names": {
+    "en": "Djerba",
+    "fr": "Djerba (Houmt Souk)",
+    "ar": "جربة"
+   },
+   "governorate": "Médenine",
+   "lat": 33.8756,
+   "lon": 10.8575
+  },
+  {
+   "id": "zarzis",
+   "names": {
+    "en": "Zarzis",
+    "fr": "Zarzis",
+    "ar": "جرجيس"
+   },
+   "governorate": "Médenine",
+   "lat": 33.5039,
+   "lon": 11.1122
+  },
+  {
+   "id": "tataouine",
+   "names": {
+    "en": "Tataouine",
+    "fr": "Tataouine",
+    "ar": "تطاوين"
+   },
+   "governorate": "Tataouine",
+   "lat": 32.9297,
+   "lon": 10.4518
+  },
+  {
+   "id": "gafsa",
+   "names": {
+    "en": "Gafsa",
+    "fr": "Gafsa",
+    "ar": "قفصة"
+   },
+   "governorate": "Gafsa",
+   "lat": 34.425,
+   "lon": 8.7842
+  },
+  {
+   "id": "tozeur",
+   "names": {
+    "en": "Tozeur",
+    "fr": "Tozeur",
+    "ar": "توزر"
+   },
+   "governorate": "Tozeur",
+   "lat": 33.9197,
+   "lon": 8.1335
+  },
+  {
+   "id": "kebili",
+   "names": {
+    "en": "Kebili",
+    "fr": "Kébili",
+    "ar": "قبلي"
+   },
+   "governorate": "Kébili",
+   "lat": 33.7044,
+   "lon": 8.969
+  }
+ ]
+}

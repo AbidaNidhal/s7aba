@@ -1,0 +1,9 @@
+publish/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Android signing (never commit)
+key.properties
+*.jks
+*.keystore
