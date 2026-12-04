@@ -102,6 +102,20 @@
           },
           "official": {
             "type": "boolean"
+          },
+          "inm_nearest": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "km": {
+                "type": "number"
+              }
+            }
           }
         }
       }

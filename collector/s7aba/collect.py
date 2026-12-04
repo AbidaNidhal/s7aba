@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .blend import blend, nearest_place
+from .blend import blend, haversine_km, nearest_place
 from .engine import load_rules
 from .merge import merge_hours
 from .output import (ATTRIBUTION, SCHEMA_VERSION, age_hours, atomic_write_json,
@@ -60,6 +60,9 @@ def run(out_dir: Path, now: datetime | None = None, only: list[str] | None = Non
         path = out_dir / "locations" / f"{loc['id']}.json"
         previous = read_json(path)
         place, dist = nearest_place(loc["lat"], loc["lon"], inm_places)
+        nearest_any = min(inm_places.values(), key=lambda p: haversine_km(loc["lat"], loc["lon"], p.lat, p.lon)) \
+            if inm_places else None
+        nearest_km = haversine_km(loc["lat"], loc["lon"], nearest_any.lat, nearest_any.lon) if nearest_any else None
         slots = inm_slots.get(place.code, []) if place else []
 
         status = "fresh"
@@ -99,6 +102,9 @@ def run(out_dir: Path, now: datetime | None = None, only: list[str] | None = Non
             "status": status,
             "age_hours": round(age_hours(doc, now), 1) if doc else None,
             "official": bool(doc and doc.get("official_place")),
+            # Nearest INM place even beyond the match radius, for checking.
+            "inm_nearest": None if not inm_places else {
+                "code": nearest_any.code, "km": round(nearest_km, 1)},
         })
 
     index = {
@@ -114,6 +120,13 @@ def run(out_dir: Path, now: datetime | None = None, only: list[str] | None = Non
     validate(index, "index.schema.json")
     if refreshed:
         atomic_write_json(out_dir / "index.json", index)
+    if inm_places:
+        # INM's place list (code, names, coordinates), for checking the
+        # point matching. Coordinates and names only, no forecast values.
+        atomic_write_json(out_dir / "inm_places.json", {
+            "generated_at": now.isoformat(timespec="seconds"),
+            "places": [{"code": p.code, "names": p.names, "lat": p.lat, "lon": p.lon,
+                        "governorate": p.governorate} for p in sorted(inm_places.values(), key=lambda p: p.code)]})
     log.info("refreshed %d/%d locations (INM places: %d)", refreshed, len(locations), len(inm_places))
     return 0 if refreshed else 1
 
