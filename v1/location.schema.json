@@ -1,0 +1,867 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://s7aba.app/schema/v1/location.schema.json",
+  "title": "S7ABA location forecast (v1)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "rules_version",
+    "generated_at",
+    "timezone",
+    "location",
+    "sources",
+    "hourly",
+    "days"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "rules_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the collector produced this file (local time with offset)."
+    },
+    "forecast_start": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timezone": {
+      "const": "Africa/Tunis"
+    },
+    "location": {
+      "$ref": "#/$defs/location"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "text",
+          "url",
+          "license"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "open_meteo",
+              "met_norway",
+              "inm"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "license_url": {
+            "type": "string"
+          },
+          "model_updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text_ar": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "current": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/hour"
+        }
+      ]
+    },
+    "hourly": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hour"
+      },
+      "maxItems": 48
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/day"
+      },
+      "maxItems": 8
+    },
+    "official_place": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "names",
+            "distance_km"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "names": {
+              "type": "object"
+            },
+            "distance_km": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "official_updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "INM's own updatedDate for its forecast (local time)."
+    }
+  },
+  "$defs": {
+    "num": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "names": {
+      "type": "object",
+      "required": [
+        "en",
+        "fr",
+        "ar"
+      ],
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "fr": {
+          "type": "string"
+        },
+        "ar": {
+          "type": "string"
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "id",
+        "names",
+        "lat",
+        "lon",
+        "governorate"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "names": {
+          "$ref": "#/$defs/names"
+        },
+        "lat": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 38
+        },
+        "lon": {
+          "type": "number",
+          "minimum": 7,
+          "maximum": 12
+        },
+        "governorate": {
+          "type": "string"
+        }
+      }
+    },
+    "level": {
+      "enum": [
+        "very_light",
+        "light",
+        "everyday",
+        "long_sleeves",
+        "light_jacket",
+        "sweater",
+        "warm_jacket",
+        "heavy_winter"
+      ]
+    },
+    "condition": {
+      "enum": [
+        "clear",
+        "partly_cloudy",
+        "cloudy",
+        "fog",
+        "showers",
+        "rain",
+        "thunder",
+        "snow",
+        "unknown"
+      ]
+    },
+    "hour": {
+      "type": "object",
+      "required": [
+        "time",
+        "temp",
+        "feels",
+        "level",
+        "precip_prob",
+        "precip_mm",
+        "condition"
+      ],
+      "properties": {
+        "time": {
+          "type": "string"
+        },
+        "temp": {
+          "$ref": "#/$defs/num"
+        },
+        "feels": {
+          "$ref": "#/$defs/num"
+        },
+        "level": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/level"
+            }
+          ]
+        },
+        "precip_prob": {
+          "$ref": "#/$defs/num"
+        },
+        "precip_mm": {
+          "$ref": "#/$defs/num"
+        },
+        "wind": {
+          "$ref": "#/$defs/num"
+        },
+        "gust": {
+          "$ref": "#/$defs/num"
+        },
+        "uv": {
+          "$ref": "#/$defs/num"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "is_day": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        }
+      }
+    },
+    "day": {
+      "type": "object",
+      "required": [
+        "date",
+        "available",
+        "confidence",
+        "mascot",
+        "messages"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "temp_min": {
+          "$ref": "#/$defs/num"
+        },
+        "temp_max": {
+          "$ref": "#/$defs/num"
+        },
+        "feels_min": {
+          "$ref": "#/$defs/num"
+        },
+        "feels_max": {
+          "$ref": "#/$defs/num"
+        },
+        "outfit": {
+          "type": "object",
+          "required": [
+            "level",
+            "top",
+            "bottom",
+            "outer",
+            "footwear",
+            "modifiers",
+            "carry"
+          ],
+          "properties": {
+            "level": {
+              "$ref": "#/$defs/level"
+            },
+            "clo": {
+              "type": "number"
+            },
+            "top": {
+              "enum": [
+                "tshirt_light",
+                "tshirt",
+                "long_sleeve",
+                "sweater"
+              ]
+            },
+            "bottom": {
+              "enum": [
+                "shorts",
+                "light_trousers",
+                "trousers",
+                "warm_trousers"
+              ]
+            },
+            "outer": {
+              "enum": [
+                "none",
+                "light_jacket",
+                "windbreaker",
+                "raincoat",
+                "warm_jacket",
+                "coat"
+              ]
+            },
+            "footwear": {
+              "enum": [
+                "sandals",
+                "sneakers",
+                "boots",
+                "waterproof_shoes"
+              ]
+            },
+            "modifiers": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "windproof",
+                  "waterproof",
+                  "avoid_flowy",
+                  "breathable"
+                ]
+              }
+            },
+            "carry": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "item",
+                    "when",
+                    "level"
+                  ],
+                  "properties": {
+                    "item": {
+                      "enum": [
+                        "light_jacket",
+                        "sweater",
+                        "long_sleeve",
+                        "warm_jacket",
+                        "coat",
+                        "windbreaker"
+                      ]
+                    },
+                    "when": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "morning",
+                          "afternoon",
+                          "evening"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "level": {
+                      "$ref": "#/$defs/level"
+                    }
+                  }
+                }
+              ]
+            },
+            "fabrics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "use",
+                  "reason"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "linen",
+                      "cotton",
+                      "wool",
+                      "fleece",
+                      "insulated",
+                      "waterproof_shell",
+                      "windproof_shell",
+                      "quick_dry",
+                      "tight_weave",
+                      "synthetic"
+                    ]
+                  },
+                  "use": {
+                    "type": "string",
+                    "enum": [
+                      "prefer",
+                      "avoid"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "periods": {
+          "type": "object"
+        },
+        "rain": {
+          "type": "object",
+          "required": [
+            "decision"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "none",
+                "foldable",
+                "umbrella",
+                "raincoat",
+                "unknown"
+              ]
+            },
+            "official_level": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "sun": {
+          "type": "object",
+          "required": [
+            "decision"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "low",
+                "protect",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "wind": {
+          "type": "object",
+          "required": [
+            "decision"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "calm",
+                "breezy",
+                "windy",
+                "very_windy",
+                "dangerous",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "accessories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reason"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "sunglasses",
+                  "sunscreen",
+                  "cap",
+                  "umbrella_small",
+                  "umbrella",
+                  "raincoat",
+                  "scarf",
+                  "gloves",
+                  "water",
+                  "jacket"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "mascot": {
+          "enum": [
+            "sunny",
+            "rainy",
+            "cold",
+            "windy",
+            "hot",
+            "happy",
+            "cloudy",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "type": "object",
+          "required": [
+            "overall",
+            "notes"
+          ],
+          "properties": {
+            "overall": {
+              "enum": [
+                "high",
+                "medium",
+                "low",
+                "none"
+              ]
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "thermal_partial",
+                  "precipitation_missing",
+                  "precipitation_probability_missing",
+                  "uv_missing",
+                  "uv_clear_sky_bound",
+                  "gust_missing",
+                  "sources_disagree",
+                  "temperature_missing",
+                  "official_unavailable",
+                  "coarse_time_resolution"
+                ]
+              }
+            }
+          }
+        },
+        "official": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/official_slot"
+          }
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/activity"
+          }
+        },
+        "summary": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "covered"
+              ],
+              "properties": {
+                "covered": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "morning",
+                      "afternoon",
+                      "evening"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "vs_previous_day": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "messages"
+              ],
+              "properties": {
+                "temp": {
+                  "type": "object",
+                  "required": [
+                    "basis",
+                    "delta",
+                    "trend",
+                    "much"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "enum": [
+                        "feels",
+                        "air"
+                      ]
+                    },
+                    "delta": {
+                      "type": "number"
+                    },
+                    "trend": {
+                      "enum": [
+                        "warmer",
+                        "colder",
+                        "similar"
+                      ]
+                    },
+                    "much": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "level_change": {
+                  "type": "integer"
+                },
+                "rain": {
+                  "enum": [
+                    "starts",
+                    "stops",
+                    "continues",
+                    "dry"
+                  ]
+                },
+                "wind": {
+                  "enum": [
+                    "windier",
+                    "calmer",
+                    "similar"
+                  ]
+                },
+                "sky": {
+                  "enum": [
+                    "sunnier",
+                    "cloudier"
+                  ]
+                },
+                "messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key"
+                    ],
+                    "properties": {
+                      "key": {
+                        "enum": [
+                          "similar_temp",
+                          "warmer",
+                          "colder",
+                          "much_warmer",
+                          "much_colder",
+                          "same_outfit",
+                          "warmer_outfit",
+                          "lighter_outfit",
+                          "rain_starts",
+                          "rain_stops",
+                          "rain_continues",
+                          "windier",
+                          "calmer",
+                          "cloudier",
+                          "sunnier"
+                        ]
+                      },
+                      "delta": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "official_slot": {
+      "type": "object",
+      "required": [
+        "time",
+        "temp",
+        "label",
+        "condition",
+        "rain_level"
+      ],
+      "description": "INM values exactly as published, shown with INM credit.",
+      "properties": {
+        "time": {
+          "type": "string"
+        },
+        "temp": {
+          "$ref": "#/$defs/num"
+        },
+        "tmin": {
+          "$ref": "#/$defs/num"
+        },
+        "tmax": {
+          "$ref": "#/$defs/num"
+        },
+        "wind": {
+          "$ref": "#/$defs/num"
+        },
+        "gust": {
+          "$ref": "#/$defs/num"
+        },
+        "wind_dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "object"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "rain_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "required": [
+        "id",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "dry_laundry",
+            "wash_car",
+            "walk",
+            "beach",
+            "bicycle",
+            "ventilate",
+            "eat_outdoors",
+            "picnic",
+            "outdoor_work"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "favorable",
+            "uncertain",
+            "unfavorable",
+            "postpone",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string",
+          "enum": [
+            "morning",
+            "afternoon",
+            "evening",
+            "lunch",
+            "dinner"
+          ]
+        },
+        "feels": {
+          "type": "number"
+        },
+        "temp": {
+          "type": "number"
+        },
+        "wind": {
+          "type": "number"
+        },
+        "gust": {
+          "type": "number"
+        },
+        "humidity": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}
