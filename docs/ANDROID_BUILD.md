@@ -1,7 +1,7 @@
 # Android build
 
-Application id: `tn.s7aba.s7aba` (change it in `app/android/app/build.gradle.kts`
-before the first Play Store upload; it cannot change after that).
+Application id: `tn.s7aba.app` (set in `app/android/app/build.gradle.kts`
+; it cannot change after the first Play Store upload).
 
 ## 1. Requirements
 

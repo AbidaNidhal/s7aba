@@ -1,4 +1,4 @@
-package tn.s7aba.s7aba
+package tn.s7aba.app
 
 import io.flutter.embedding.android.FlutterActivity
 
