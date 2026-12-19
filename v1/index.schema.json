@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://s7aba.app/schema/v1/index.schema.json",
+  "title": "S7ABA forecast index (v1)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "rules_version",
+    "generated_at",
+    "timezone",
+    "providers",
+    "attribution",
+    "official_warnings_url",
+    "locations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "rules_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "timezone": {
+      "const": "Africa/Tunis"
+    },
+    "providers": {
+      "type": "object"
+    },
+    "attribution": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "text",
+          "url",
+          "license"
+        ]
+      }
+    },
+    "official_warnings_url": {
+      "type": "string"
+    },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "names",
+          "lat",
+          "lon",
+          "governorate",
+          "generated_at",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "names": {
+            "type": "object",
+            "required": [
+              "en",
+              "fr",
+              "ar"
+            ]
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "governorate": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unavailable"
+            ]
+          },
+          "age_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "official": {
+            "type": "boolean"
+          },
+          "inm_nearest": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "km": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
