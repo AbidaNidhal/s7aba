@@ -196,6 +196,13 @@ class OfficialSlot {
   String labelIn(String lang) => label[lang]?.isNotEmpty == true ? label[lang]! : (label['fr'] ?? '');
 }
 
+/// One part of the day (morning, afternoon, evening) as the engine judged it.
+class Period {
+  final String name, level;
+  final double feels;
+  Period(this.name, this.feels, this.level);
+}
+
 class Day {
   final String date;
   final bool available;
@@ -211,12 +218,13 @@ class Day {
   final List<OfficialSlot> official;
   final List<Activity> activities;
   final VsPrevious? vsPrevious;
+  final List<Period> periods; // in day order
 
   Day({required this.date, required this.available, required this.condition, this.tempMin,
       this.tempMax, this.feelsMin, this.feelsMax, this.outfit, required this.rain, required this.sun,
       required this.wind, required this.accessories, required this.messages, required this.mascot,
       required this.confidence, required this.confidenceNotes, required this.official,
-      this.activities = const [], this.vsPrevious});
+      this.activities = const [], this.vsPrevious, this.periods = const []});
 
   factory Day.fromJson(Map<String, dynamic> j) {
     final conf = (j['confidence'] as Map<String, dynamic>?) ?? {};
@@ -244,8 +252,41 @@ class Day {
           .toList(),
       activities: _list(j['activities'], Activity.fromJson),
       vsPrevious: VsPrevious.fromJson(j['vs_previous_day']),
+      periods: _periods(j['periods']),
     );
   }
+
+  static List<Period> _periods(dynamic j) {
+    if (j is! Map<String, dynamic>) return const [];
+    return [
+      for (final name in const ['morning', 'afternoon', 'evening'])
+        if (j[name] case {'feels': final num feels, 'level': final String level}) Period(name, feels.toDouble(), level),
+    ];
+  }
+
+  /// Same day and same weather with another clothing advice.
+  Day withAdvice({required Outfit outfit, required List<Accessory> accessories, required List<Message> messages}) => Day(
+        date: date,
+        available: available,
+        condition: condition,
+        tempMin: tempMin,
+        tempMax: tempMax,
+        feelsMin: feelsMin,
+        feelsMax: feelsMax,
+        outfit: outfit,
+        rain: rain,
+        sun: sun,
+        wind: wind,
+        accessories: accessories,
+        messages: messages,
+        mascot: mascot,
+        confidence: confidence,
+        confidenceNotes: confidenceNotes,
+        official: official,
+        activities: activities,
+        vsPrevious: vsPrevious,
+        periods: periods,
+      );
 
   String get rainDecision => (rain['decision'] ?? 'unknown') as String;
   double? get uvMax => _d(sun['uv_max']);

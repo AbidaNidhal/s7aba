@@ -43,7 +43,7 @@ class WeekScreen extends StatelessWidget {
           if (i == days.length) {
             return Text(tr(lang, 'app_advice_note'), style: const TextStyle(fontSize: 12.5, color: inkSoft));
           }
-          return _DayTile(day: days[i], app: app, lang: lang);
+          return _DayTile(day: app.personal(days[i]), app: app, lang: lang);
         },
       ),
     );

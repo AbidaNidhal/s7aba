@@ -136,7 +136,9 @@ class OutfitCard extends StatefulWidget {
   final Settings settings;
   final String lang;
   final bool tomorrow;
-  const OutfitCard({super.key, required this.day, required this.settings, required this.lang, required this.tomorrow});
+  final double offset; // personal correction in °C, 0 = none
+  const OutfitCard(
+      {super.key, required this.day, required this.settings, required this.lang, required this.tomorrow, this.offset = 0});
 
   @override
   State<OutfitCard> createState() => _OutfitCardState();
@@ -157,6 +159,8 @@ class _OutfitCardState extends State<OutfitCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr(lang, 'level_${o.level}'),
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: inkSoft)),
+        if (widget.offset != 0)
+          Text(offsetLine(lang, 'adjusted', widget.offset, s), style: const TextStyle(fontSize: 13, color: inkSoft)),
         const SizedBox(height: 12),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
@@ -214,12 +218,25 @@ class _OutfitCardState extends State<OutfitCard> {
   }
 }
 
+/// "Dressed for 2° colder than usual", in the user's unit.
+String offsetLine(String lang, String key, double offset, Settings s) => tr(lang, '${key}_${offset < 0 ? 'colder' : 'warmer'}',
+    {'n': '\u2066${(offset.abs() * (s.fahrenheit ? 1.8 : 1)).round()}°\u2069'});
+
 class ForgetGrid extends StatelessWidget {
   final Day day;
   final String lang;
   final Settings settings;
   final bool tomorrow;
-  const ForgetGrid({super.key, required this.day, required this.lang, required this.settings, this.tomorrow = false});
+  final Set<String> packed;
+  final void Function(Accessory item, bool packed)? onToggle; // null = plain list, no ticking
+  const ForgetGrid(
+      {super.key,
+      required this.day,
+      required this.lang,
+      required this.settings,
+      this.tomorrow = false,
+      this.packed = const {},
+      this.onToggle});
 
   String _reason(Accessory a) {
     final p = <String, Object?>{
@@ -232,31 +249,90 @@ class ForgetGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = day.accessories;
+    final left = items.where((a) => !packed.contains(a.id)).length;
     return Section(
-      title: tr(lang, 'dont_forget'),
-      child: items.isEmpty
-          ? Text(tr(lang, tomorrow ? 'nothing_extra_tomorrow' : 'nothing_extra'), style: const TextStyle(color: inkSoft))
-          : Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final a in items)
-                Container(
-                  width: 150,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0xFFF6F8FC), borderRadius: BorderRadius.circular(16)),
-                  child: Row(children: [
-                    item(a.id == 'jacket' ? (a.params['item'] as String? ?? 'jacket') : a.id, 40),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(a.id == 'jacket' ? tr(lang, 'g_${a.params['item']}') : tr(lang, 'acc_${a.id}'),
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                        Text(_reason(a), style: const TextStyle(fontSize: 11.5, color: inkSoft)),
-                      ]),
-                    ),
-                  ]),
-                ),
-            ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(tr(lang, 'dont_forget'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          if (onToggle != null && items.isNotEmpty) ...[
+            Text(left == 0 ? tr(lang, 'bag_ready') : tr(lang, 'bag_left', {'n': left, 'total': items.length}),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: left == 0 ? doneInk : inkSoft)),
+            const SizedBox(width: 8),
+            _BagRing(value: (items.length - left) / items.length),
+          ],
+        ]),
+        const SizedBox(height: 12),
+        if (items.isEmpty)
+          Text(tr(lang, tomorrow ? 'nothing_extra_tomorrow' : 'nothing_extra'), style: const TextStyle(color: inkSoft))
+        else
+          LayoutBuilder(
+            // Two columns on a phone, more on a tablet.
+            builder: (_, box) {
+              final columns = (box.maxWidth / 170).floor().clamp(2, 4);
+              final width = ((box.maxWidth - 10 * (columns - 1)) / columns).floorToDouble();
+              return Wrap(spacing: 10, runSpacing: 10, children: [for (final a in items) _tile(a, width)]);
+            },
+          ),
+      ]),
     );
   }
+
+  Widget _tile(Accessory a, double width) {
+    final done = onToggle != null && packed.contains(a.id);
+    final tile = AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      width: width,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: done ? doneBg : const Color(0xFFF6F8FC), borderRadius: BorderRadius.circular(16)),
+      child: Row(children: [
+        Stack(clipBehavior: Clip.none, children: [
+          item(a.id == 'jacket' ? (a.params['item'] as String? ?? 'jacket') : a.id, 40),
+          if (done)
+            const PositionedDirectional(
+              end: -4,
+              bottom: -4,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Icon(Icons.check_circle, size: 20, color: doneInk),
+              ),
+            ),
+        ]),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a.id == 'jacket' ? tr(lang, 'g_${a.params['item']}') : tr(lang, 'acc_${a.id}'),
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            Text(_reason(a), style: const TextStyle(fontSize: 11.5, color: inkSoft)),
+          ]),
+        ),
+      ]),
+    );
+    if (onToggle == null) return tile;
+    return Semantics(
+      button: true,
+      checked: done,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => onToggle!(a, !done), child: tile),
+    );
+  }
+}
+
+class _BagRing extends StatelessWidget {
+  final double value;
+  const _BagRing({required this.value});
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: value),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        builder: (_, v, _) => SizedBox.square(
+          dimension: 28,
+          child: Stack(alignment: Alignment.center, children: [
+            CircularProgressIndicator(value: v, strokeWidth: 4, color: doneInk, backgroundColor: const Color(0xFFE3E9F3)),
+            if (value == 1) const Icon(Icons.check, size: 16, color: doneInk),
+          ]),
+        ),
+      );
 }
 
 class HourlyStrip extends StatelessWidget {
