@@ -62,6 +62,7 @@ class SettingsScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 12),
+            HomeWidgetSettings(app: app, lang: l),
             HabitSettings(app: app, lang: l),
             const SizedBox(height: 12),
             Section(
@@ -94,4 +95,40 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// Offers the home screen widget, only where the launcher accepts the request.
+class HomeWidgetSettings extends StatefulWidget {
+  final AppState app;
+  final String lang;
+  const HomeWidgetSettings({super.key, required this.app, required this.lang});
+
+  @override
+  State<HomeWidgetSettings> createState() => _HomeWidgetSettingsState();
+}
+
+class _HomeWidgetSettingsState extends State<HomeWidgetSettings> {
+  late final Future<bool> _canPin = widget.app.homeWidget.canPin().catchError((_) => false);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: _canPin,
+        builder: (context, can) => can.data != true
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Section(
+                  title: tr(widget.lang, 'widget_title'),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr(widget.lang, 'widget_note'), style: const TextStyle(fontSize: 12.5, color: inkSoft)),
+                    const SizedBox(height: 10),
+                    FilledButton.tonalIcon(
+                      onPressed: widget.app.homeWidget.pin,
+                      icon: const Icon(Icons.add_to_home_screen),
+                      label: Text(tr(widget.lang, 'widget_add')),
+                    ),
+                  ]),
+                ),
+              ),
+      );
 }
