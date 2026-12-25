@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../l10n/strings.dart';
 import '../services/settings.dart';
+import 'habit_cards.dart';
 import 'place_picker.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -15,7 +16,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: app,
+      listenable: Listenable.merge([app, app.settings, app.habits]),
       builder: (context, _) {
         final s = app.settings;
         final l = s.language ?? lang;
@@ -60,6 +61,8 @@ class SettingsScreen extends StatelessWidget {
                 chips(Settings.styles, s.style, (v) => tr(l, 'style_$v'), (v) => s.style = v),
               ]),
             ),
+            const SizedBox(height: 12),
+            HabitSettings(app: app, lang: l),
             const SizedBox(height: 12),
             Section(
               title: tr(l, 'units'),

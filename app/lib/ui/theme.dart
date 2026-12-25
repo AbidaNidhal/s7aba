@@ -6,6 +6,8 @@ const card = Color(0xF7FFFFFF);
 const accent = Color(0xFFFF8A3D);
 const warnBg = Color(0xFFFFF1D6);
 const warnInk = Color(0xFF7A4B00);
+const doneBg = Color(0xFFE2F5EA);
+const doneInk = Color(0xFF1E7B47);
 
 /// Sky gradient by mascot mood (set by the collector from the day's weather).
 List<Color> skyFor(String mood) => switch (mood) {

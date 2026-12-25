@@ -13,7 +13,15 @@ const bool useSample = bool.fromEnvironment('S7ABA_SAMPLE');
 /// Replaceable in tests.
 DateTime Function() clock = DateTime.now;
 
-DateTime tunisNow() => clock().toUtc().add(const Duration(hours: 1));
+const Duration tunisOffset = Duration(hours: 1);
+
+DateTime tunisNow() => clock().toUtc().add(tunisOffset);
+
+/// From this hour the app answers "what do I wear tomorrow?".
+const int eveningHour = 20;
+
+/// Forecast point before the user chooses one.
+const String defaultPlace = 'tunis';
 
 String tunisDate(DateTime t) =>
     '${t.year.toString().padLeft(4, '0')}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';

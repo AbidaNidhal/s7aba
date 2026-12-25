@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../config.dart';
+import '../habits/feedback.dart';
+import '../habits/tips.dart';
 import '../l10n/strings.dart';
 import '../models/forecast.dart';
+import 'habit_cards.dart';
 import 'place_picker.dart';
 import 'settings_screen.dart';
 import 'theme.dart';
@@ -146,9 +149,39 @@ class HomeScreen extends StatelessWidget {
     if (day == null || !day.available || day.outfit == null) {
       w.add(Section(child: Text(tr(lang, 'no_today'))));
     } else {
-      w.add(OutfitCard(key: ValueKey('${day.date}${s.presentation}${s.style}'), day: day, settings: s, lang: lang, tomorrow: tomorrow));
+      w.add(OutfitCard(
+        key: ValueKey('${day.date}${s.presentation}${s.style}'),
+        day: day,
+        settings: s,
+        lang: lang,
+        tomorrow: tomorrow,
+        offset: identical(day, f.dayFor(day.date)) ? 0 : app.habits.offsetFor(day.date),
+      ));
       w.add(const SizedBox(height: 12));
-      w.add(ForgetGrid(day: day, lang: lang, settings: s, tomorrow: tomorrow));
+      final packed = app.habits.packed(day.date);
+      w.add(ForgetGrid(
+        day: day,
+        lang: lang,
+        settings: s,
+        tomorrow: tomorrow,
+        packed: packed,
+        onToggle: s.bagCheck ? (item, value) => _pack(day, item.id, value) : null,
+      ));
+      if (s.bagCheck && _bagReady(day)) {
+        if (s.tips) {
+          w.add(const SizedBox(height: 12));
+          w.add(TipCard(tip: tipFor(day), lang: lang));
+        }
+        if (app.reminders.supported && !s.reminder && !s.reminderOffered) {
+          w.add(const SizedBox(height: 12));
+          w.add(ReminderOffer(app: app, lang: lang));
+        }
+      }
+      final today = f.dayFor(tunisDate(tunisNow()));
+      if (s.comfortQuestion && tunisNow().hour >= comfortFromHour && today?.outfit != null) {
+        w.add(const SizedBox(height: 12));
+        w.add(ComfortCard(app: app, date: today!.date, lang: lang));
+      }
       if (day.activities.isNotEmpty) {
         w.add(const SizedBox(height: 12));
         w.add(ActivitiesCard(day: day, lang: lang, tomorrow: tomorrow));
@@ -162,6 +195,14 @@ class HomeScreen extends StatelessWidget {
     w.add(const SizedBox(height: 12));
     w.add(SourceFooter(f: f, day: day, lang: lang, warningsUrl: app.index?.warningsUrl ?? 'https://www.meteo.tn/'));
     return w;
+  }
+
+  bool _bagReady(Day day) =>
+      day.accessories.isNotEmpty && day.accessories.every((a) => app.habits.packed(day.date).contains(a.id));
+
+  void _pack(Day day, String item, bool value) {
+    app.habits.setPacked(day.date, item, value);
+    app.feedback.play(!value ? Cue.untick : (_bagReady(day) ? Cue.complete : Cue.tick));
   }
 
   Widget _current(HourPoint? now, Day? day) {

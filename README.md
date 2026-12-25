@@ -53,6 +53,7 @@ rules and the same input always gives the same output.
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | See what each source provides, how it is called, and how the two are blended |
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Meet the INM agreement and the MET Norway licence |
 | [docs/ENGINE.md](docs/ENGINE.md) | Understand and change the clothing rules |
+| [docs/HABITS.md](docs/HABITS.md) | Understand the reminder, bag check, comfort answer, tips and sounds |
 | [docs/TESTING.md](docs/TESTING.md) | Run the tests and check a change |
 | [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md) | Build and sign the Android app (and notes for iOS) |
 
@@ -73,5 +74,5 @@ cd app && flutter pub get && flutter run --dart-define=S7ABA_SAMPLE=true
 | Engine and collector | Done, 46 tests pass, tested on synthetic data in the real response shapes |
 | Live INM call | Not yet run from a normal network (see DATA_SOURCES.md) |
 | Live MET Norway call | Response shape checked against a live response on 2026-12-03 |
-| App | Done, 17 tests pass; checked on web build; not yet run on a phone |
-| Android release build | Not yet produced (needs a machine with the Android SDK) |
+| App | Done; checked on web build |
+| Android release build | Built and signed in the cloud (1.0.0); 1.1.0 needs a check on a real phone (reminder, sounds) |

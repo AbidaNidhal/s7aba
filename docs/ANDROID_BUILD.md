@@ -1,7 +1,7 @@
 # Android build
 
-Application id: `tn.s7aba.s7aba` (change it in `app/android/app/build.gradle.kts`
-before the first Play Store upload; it cannot change after that).
+Application id: `tn.s7aba.app` (set in `app/android/app/build.gradle.kts`
+; it cannot change after the first Play Store upload).
 
 ## 1. Requirements
 
@@ -67,6 +67,9 @@ users, `2` is the version code and must increase for each Play Store upload.
 |---|---|
 | `INTERNET` | Download the forecast JSON |
 | `ACCESS_COARSE_LOCATION` | Optional "Use my location": picks the nearest forecast town on the phone. Asked only when the user taps it. Position is never sent. |
+| `POST_NOTIFICATIONS` | Optional daily reminder. Asked only when the user turns it on. |
+| `RECEIVE_BOOT_COMPLETED` | Plans the reminder again after the phone restarts |
+| `VIBRATE`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SHORT_SERVICE` | Added by the notification and WorkManager packages. S7ABA starts no foreground service. |
 
 Play Console → Data safety: location is "collected" only on the device, not
 shared, not sent. No account, no personal data.
@@ -74,9 +77,8 @@ shared, not sent. No account, no personal data.
 ## 7. Icon and name
 
 The app name is "S7ABA" (`android:label` in `AndroidManifest.xml`). The
-launcher icon is still Flutter's default; make it from
-`app/assets/mascot/icon.svg` (for example with the `flutter_launcher_icons`
-package or Android Studio → Image Asset).
+launcher icon is made from `app/assets/mascot/icon.svg` by
+`node tools/gen_launcher_icon.js`.
 
 ## iOS notes
 

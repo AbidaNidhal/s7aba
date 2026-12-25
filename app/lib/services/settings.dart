@@ -10,6 +10,21 @@ class Settings extends ChangeNotifier {
   String? placeId;             // chosen forecast point
   bool useGps = false;
 
+  // Habit features. Each one has its own off switch.
+  bool bagCheck = true;        // tick items in "Don't forget"
+  bool comfortQuestion = true; // evening question: cold, right or warm
+  bool tips = true;            // one tip when the bag is complete
+  bool sounds = true;
+  bool vibration = true;
+  bool reminder = false;       // opt-in
+  String reminderAnchor = 'leave';
+  int reminderMinutes = reminderAnchors['leave']!; // minutes after midnight, Tunis time
+  String reminderLang = 'fr';  // language of the planned texts, for the background update
+  bool reminderOffered = false; // the offer is shown once, then never again
+
+  /// Moments the reminder can be tied to, with a default time for each.
+  static const reminderAnchors = {'wake': 6 * 60 + 30, 'leave': 7 * 60, 'evening': 21 * 60};
+
   static const styles = ['casual', 'smart', 'sporty', 'elegant', 'modest', 'minimal'];
   static const presentations = ['neutral', 'menswear', 'womenswear'];
 
@@ -21,6 +36,17 @@ class Settings extends ChangeNotifier {
     fahrenheit = p.getBool('fahrenheit') ?? false;
     placeId = p.getString('placeId');
     useGps = p.getBool('useGps') ?? false;
+    bagCheck = p.getBool('bagCheck') ?? bagCheck;
+    comfortQuestion = p.getBool('comfortQuestion') ?? comfortQuestion;
+    tips = p.getBool('tips') ?? tips;
+    sounds = p.getBool('sounds') ?? sounds;
+    vibration = p.getBool('vibration') ?? vibration;
+    reminder = p.getBool('reminder') ?? reminder;
+    final anchor = p.getString('reminderAnchor');
+    if (reminderAnchors.containsKey(anchor)) reminderAnchor = anchor!;
+    reminderMinutes = p.getInt('reminderMinutes') ?? reminderAnchors[reminderAnchor]!;
+    reminderLang = p.getString('reminderLang') ?? reminderLang;
+    reminderOffered = p.getBool('reminderOffered') ?? reminderOffered;
     notifyListeners();
   }
 
@@ -33,6 +59,16 @@ class Settings extends ChangeNotifier {
     await p.setBool('fahrenheit', fahrenheit);
     placeId == null ? await p.remove('placeId') : await p.setString('placeId', placeId!);
     await p.setBool('useGps', useGps);
+    await p.setBool('bagCheck', bagCheck);
+    await p.setBool('comfortQuestion', comfortQuestion);
+    await p.setBool('tips', tips);
+    await p.setBool('sounds', sounds);
+    await p.setBool('vibration', vibration);
+    await p.setBool('reminder', reminder);
+    await p.setString('reminderAnchor', reminderAnchor);
+    await p.setInt('reminderMinutes', reminderMinutes);
+    await p.setString('reminderLang', reminderLang);
+    await p.setBool('reminderOffered', reminderOffered);
     notifyListeners();
   }
 
