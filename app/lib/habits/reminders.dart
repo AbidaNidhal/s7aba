@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:workmanager/workmanager.dart';
 
 import '../config.dart';
+import '../home_widget/home_screen_widget.dart';
 import '../l10n/strings.dart';
 import '../models/forecast.dart';
 import '../services/repository.dart';
@@ -15,14 +16,16 @@ import 'reminder_text.dart';
 const _task = 's7aba.refresh';
 
 /// Runs without the app on screen: downloads the forecast and writes the
-/// next reminders again, so the morning text uses the newest forecast.
+/// next reminders and the home screen widget again.
 @pragma('vm:entry-point')
 void backgroundRefresh() {
   Workmanager().executeTask((_, _) async {
     WidgetsFlutterBinding.ensureInitialized();
     final settings = Settings();
     await settings.load();
-    if (!settings.reminder) return true;
+    final homeWidget = HomeScreenWidget();
+    final widget = await homeWidget.installed();
+    if (!settings.reminder && !widget) return true;
     final habits = HabitStore();
     await habits.load();
     final repo = ForecastRepository();
@@ -35,7 +38,9 @@ void backgroundRefresh() {
       forecast = await repo.cachedLocation(place);
       ok = false; // WorkManager tries again later
     }
-    await Reminders().schedule(forecast: forecast, settings: settings, habits: habits, lang: settings.reminderLang);
+    final lang = settings.backgroundLang;
+    if (settings.reminder) await Reminders().schedule(forecast: forecast, settings: settings, habits: habits, lang: lang);
+    if (widget) await homeWidget.update(forecast: forecast, settings: settings, habits: habits, lang: lang);
     return ok;
   });
 }
@@ -127,9 +132,6 @@ class Reminders {
     if (!supported) return;
     await _init();
     await _plugin.cancelAll();
-    if (_android) {
-      await Workmanager().initialize(backgroundRefresh);
-      await Workmanager().cancelByUniqueName(_task);
-    }
+    // The background task stays: the home screen widget can need it.
   }
 }

@@ -54,6 +54,7 @@ rules and the same input always gives the same output.
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Meet the INM agreement and the MET Norway licence |
 | [docs/ENGINE.md](docs/ENGINE.md) | Understand and change the clothing rules |
 | [docs/HABITS.md](docs/HABITS.md) | Understand the reminder, bag check, comfort answer, tips and sounds |
+| [docs/WIDGET.md](docs/WIDGET.md) | Understand the Android home screen widget |
 | [docs/TESTING.md](docs/TESTING.md) | Run the tests and check a change |
 | [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md) | Build and sign the Android app (and notes for iOS) |
 

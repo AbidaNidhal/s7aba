@@ -40,6 +40,9 @@ android {
         versionName = flutter.versionName
     }
 
+    // Lets the widget tests load layouts and drawables.
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     signingConfigs {
         if (keyProperties.containsKey("storeFile")) {
             create("release") {
@@ -68,6 +71,8 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
 }
 
 flutter {

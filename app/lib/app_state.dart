@@ -4,6 +4,7 @@ import 'config.dart';
 import 'habits/feedback.dart';
 import 'habits/habit_store.dart';
 import 'habits/reminders.dart';
+import 'home_widget/home_screen_widget.dart';
 import 'l10n/language.dart';
 import 'models/forecast.dart';
 import 'outfit/personal.dart';
@@ -21,13 +22,15 @@ class AppState extends ChangeNotifier {
   final HabitStore habits;
   final FeedbackPlayer feedback;
   final Reminders reminders;
-  AppState(this.settings, this.repo, {HabitStore? habits, FeedbackPlayer? feedback, Reminders? reminders})
+  final HomeScreenWidget homeWidget;
+  AppState(this.settings, this.repo, {HabitStore? habits, FeedbackPlayer? feedback, Reminders? reminders, HomeScreenWidget? homeWidget})
       : habits = habits ?? HabitStore(),
         feedback = feedback ?? FeedbackPlayer(settings),
-        reminders = reminders ?? Reminders() {
-    // Place, language, units, time or answers changed: rewrite the plan.
-    settings.addListener(planReminders);
-    this.habits.addListener(planReminders);
+        reminders = reminders ?? Reminders(),
+        homeWidget = homeWidget ?? HomeScreenWidget() {
+    // Place, language, units, time or answers changed: rewrite the plans.
+    settings.addListener(_replan);
+    this.habits.addListener(_replan);
   }
 
   LoadState state = LoadState.loading;
@@ -49,7 +52,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     if (settings.useGps) await locate(save: false);
     await refresh();
-    if (settings.reminder) await _quietly(reminders.enableBackgroundRefresh);
+    // For the reminder and the home screen widget. The task stops at once if
+    // the user has neither.
+    await _quietly(reminders.enableBackgroundRefresh);
   }
 
   Future<void> refresh() async {
@@ -70,7 +75,35 @@ class AppState extends ChangeNotifier {
       state = forecast != null ? LoadState.ready : LoadState.error;
     }
     notifyListeners();
+    _replan();
+  }
+
+  /// The app comes back on screen, for example from the home screen widget.
+  Future<void> resumed() async {
+    notifyListeners(); // the hour or the day can be different now
+    if (state != LoadState.loading && (age == null || age! > const Duration(hours: 1))) await refresh();
+  }
+
+  void _replan() {
     planReminders();
+    updateHomeWidget();
+  }
+
+  // ------------------------------------------------------ home screen widget
+
+  Future<void> _drawing = Future.value();
+
+  void updateHomeWidget() {
+    if (state == LoadState.loading) return; // keep the last plan until there is a new one
+    _drawing = _drawing.then((_) => _quietly(() async {
+          await _saveLanguage();
+          await homeWidget.update(forecast: forecast, settings: settings, habits: habits, lang: lang);
+        }));
+  }
+
+  /// The background update has no screen to read the language from.
+  Future<void> _saveLanguage() async {
+    if (settings.backgroundLang != lang) await settings.update((s) => s.backgroundLang = lang);
   }
 
   // ---------------------------------------------------------------- reminder
@@ -83,8 +116,7 @@ class AppState extends ChangeNotifier {
     if (!settings.reminder) return;
     _planning = _planning.then((_) => _quietly(() async {
           if (!settings.reminder) return;
-          // The background update has no screen to read the language from.
-          if (settings.reminderLang != lang) await settings.update((s) => s.reminderLang = lang);
+          await _saveLanguage();
           await reminders.schedule(forecast: forecast, settings: settings, habits: habits, lang: lang);
         }));
   }
@@ -106,12 +138,12 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  /// A failure in notifications must not stop the weather screen.
+  /// A failure in notifications or in the widget must not stop the weather screen.
   Future<void> _quietly(Future<void> Function() action) async {
     try {
       await action();
     } catch (e) {
-      debugPrint('reminder: $e');
+      debugPrint('background feature: $e');
     }
   }
 

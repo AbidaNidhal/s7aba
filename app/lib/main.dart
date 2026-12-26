@@ -16,6 +16,7 @@ Future<void> main() async {
   final app = AppState(settings, ForecastRepository(), habits: habits);
   runApp(S7abaApp(app: app));
   app.start();
+  AppLifecycleListener(onResume: app.resumed);
 }
 
 class S7abaApp extends StatelessWidget {

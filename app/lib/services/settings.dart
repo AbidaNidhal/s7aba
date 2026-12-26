@@ -19,7 +19,7 @@ class Settings extends ChangeNotifier {
   bool reminder = false;       // opt-in
   String reminderAnchor = 'leave';
   int reminderMinutes = reminderAnchors['leave']!; // minutes after midnight, Tunis time
-  String reminderLang = 'fr';  // language of the planned texts, for the background update
+  String backgroundLang = 'fr'; // language of the reminder and widget texts, for the background update
   bool reminderOffered = false; // the offer is shown once, then never again
 
   /// Moments the reminder can be tied to, with a default time for each.
@@ -45,7 +45,7 @@ class Settings extends ChangeNotifier {
     final anchor = p.getString('reminderAnchor');
     if (reminderAnchors.containsKey(anchor)) reminderAnchor = anchor!;
     reminderMinutes = p.getInt('reminderMinutes') ?? reminderAnchors[reminderAnchor]!;
-    reminderLang = p.getString('reminderLang') ?? reminderLang;
+    backgroundLang = p.getString('reminderLang') ?? backgroundLang;
     reminderOffered = p.getBool('reminderOffered') ?? reminderOffered;
     notifyListeners();
   }
@@ -67,7 +67,7 @@ class Settings extends ChangeNotifier {
     await p.setBool('reminder', reminder);
     await p.setString('reminderAnchor', reminderAnchor);
     await p.setInt('reminderMinutes', reminderMinutes);
-    await p.setString('reminderLang', reminderLang);
+    await p.setString('reminderLang', backgroundLang);
     await p.setBool('reminderOffered', reminderOffered);
     notifyListeners();
   }
